@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="دستیار صوتی">
-<title>دستیار صوتی Claude</title>
+<meta name="apple-mobile-web-app-title" content="Jarvis">
+<title>Jarvis v2 | دستیار صوتی</title>
 <style>
-:root{--bg:#0b1220;--card:#131c2f;--fg:#e8edf7;--mut:#8b97b0;--acc:#d4a84b;--ok:#3ecf8e;--err:#ff6b6b}
+:root{--bg:#0b1220;--card:#131c2f;--fg:#e8edf7;--mut:#8b97b0;--acc:#d4a84b;--ok:#3ecf8e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Vazirmatn",Tahoma,sans-serif}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Tahoma,sans-serif}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
 header{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
 h1{font-size:18px;margin:0;color:var(--acc)}
@@ -19,13 +19,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .m{max-width:88%;padding:10px 14px;border-radius:14px;line-height:1.8;font-size:15px;white-space:pre-wrap}
 .u{align-self:flex-start;background:#1d2a45}
 .a{align-self:flex-end;background:var(--card);border:1px solid #243252}
-.s{align-self:center;color:var(--mut);font-size:12px}
+.s{align-self:center;color:var(--mut);font-size:12px;text-align:center}
 #dock{padding:14px 0 18px;display:flex;flex-direction:column;align-items:center;gap:10px}
 #state{font-size:13px;color:var(--mut);min-height:18px}
-#mic{width:84px;height:84px;border-radius:50%;background:var(--acc);color:#1a1405;font-size:32px;box-shadow:0 0 0 0 rgba(212,168,75,.5)}
+#mic{width:84px;height:84px;border-radius:50%;background:var(--acc);color:#1a1405;font-size:32px}
 #mic.on{background:var(--ok);animation:p 1.6s infinite}
-#mic.busy{background:var(--mut);animation:none}
-@keyframes p{70%{box-shadow:0 0 0 22px rgba(62,207,142,0)}100%{box-shadow:0 0 0 0 rgba(62,207,142,0)}}
+@keyframes p{70%{box-shadow:0 0 0 22px rgba(62,207,142,0)}0%{box-shadow:0 0 0 0 rgba(62,207,142,.5)}}
 dialog{background:var(--card);color:var(--fg);border:1px solid #243252;border-radius:16px;width:min(92vw,420px)}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 label{display:block;margin:12px 0 4px;font-size:13px;color:var(--mut)}
@@ -36,152 +35,157 @@ input,select{width:100%;padding:10px;border-radius:10px;border:1px solid #243252
 </style>
 </head>
 <body>
-<header>
-  <h1>دستیار صوتی</h1>
-  <button class="ico" id="cfgBtn">⚙︎ تنظیمات</button>
-</header>
+<header><h1>Jarvis v2</h1><button class="ico" id="cfgBtn">⚙︎ تنظیمات</button></header>
 <div id="log"></div>
-<div id="dock">
-  <div id="state">برای شروع دکمه را بزنید</div>
-  <button id="mic" aria-label="شروع/توقف">🎙</button>
-</div>
+<div id="dock"><div id="state">برای شروع دکمه را بزنید</div><button id="mic" aria-label="شروع/توقف">🎙</button></div>
 
 <dialog id="cfg">
   <b>تنظیمات</b>
-  <label>API Key (Gemini)</label>
-  <input id="key" type="password" placeholder="AIza..." autocomplete="off">
-  <label>مدل</label>
-  <input id="model" value="gemini-flash-latest">
-  <label>آدرس API</label>
-  <input id="base" value="https://generativelanguage.googleapis.com/v1beta/models">
-  <label>مدل صدا (Gemini TTS)</label>
-  <input id="ttsModel" value="gemini-3.1-flash-tts-preview">
-  <label>زبان گفتار</label>
-  <select id="lang"><option value="fa-IR">فارسی</option><option value="en-US">English</option></select>
-  <label>کلمه بیداری (با کاما جدا کنید)</label>
-  <input id="wake" value="کلود,کلاد,هی کلود,hey claude,claude" style="direction:rtl">
-  <label>حالت</label>
-  <select id="mode"><option value="wake">با صدا زدن (کلمه بیداری)</option><option value="always">همیشه گوش بده</option></select>
+  <label>Gemini API Key</label><input id="key" type="password" autocomplete="off" placeholder="AIza...">
+  <label>مدل (متن و شنیدن)</label><input id="model" value="gemini-flash-latest">
+  <label>مدل صدا (TTS)</label><input id="ttsModel" value="gemini-3.1-flash-tts-preview">
+  <label>نام صدا</label><input id="voice" value="Kore">
+  <label>نام‌های صدا زدن (با کاما)</label><input id="wake" style="direction:rtl" value="کلود,کلاد,جارویس,claude,cloud,jarvis">
+  <label>حالت</label><select id="mode"><option value="wake">فقط وقتی اسم را صدا بزنم</option><option value="always">هر چه می‌گویم جواب بده</option></select>
   <div class="row"><button id="cancel">بستن</button><button class="p" id="save">ذخیره</button></div>
 </dialog>
 
 <script>
 const $=id=>document.getElementById(id);
-const store={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-const cfg={
-  key:store.get('key',''),model:store.get('model','gemini-flash-latest'),ttsModel:store.get('ttsModel','gemini-3.1-flash-tts-preview'),
-  base:store.get('base','https://generativelanguage.googleapis.com/v1beta/models'),
-  lang:store.get('lang','fa-IR'),wake:store.get('wake','کلود,کلاد,هی کلود,hey claude,claude'),
-  mode:store.get('mode','wake')
-};
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec,listening=false,speaking=false,thinking=false,awaiting=false,history=[],wakeLock=null,voice=null;
+const store={get(k,d){try{return localStorage.getItem(k)||d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const F=['key','model','ttsModel','voice','wake','mode'];
+const DEF={key:'',model:'gemini-flash-latest',ttsModel:'gemini-3.1-flash-tts-preview',voice:'Kore',wake:'کلود,کلاد,جارویس,claude,cloud,jarvis',mode:'wake'};
+const cfg={};F.forEach(k=>cfg[k]=store.get(k,DEF[k]));
+const BASE='https://generativelanguage.googleapis.com/v1beta/models/';
+let on=false,busy=false,stream=null,ctx=null,proc=null,wl=null,history=[];
+let ring=[],chunks=[],recording=false,voiced=0,silence=0,total=0,noise=0.005;
+const player=new Audio();
 
-const log=(t,c)=>{const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('log').appendChild(d);$('log').scrollTop=1e9;return d};
+const log=(t,c)=>{const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('log').appendChild(d);$('log').scrollTop=1e9};
 const state=t=>$('state').textContent=t;
-
-function fillCfg(){for(const k of ['key','model','ttsModel','base','lang','wake','mode'])$(k).value=cfg[k]}
-$('cfgBtn').onclick=()=>{fillCfg();$('cfg').showModal()};
+const idle=()=>state(cfg.mode==='wake'?'منتظر صدا زدن «کلود»…':'در حال گوش دادن…');
+$('cfgBtn').onclick=()=>{F.forEach(k=>$(k).value=cfg[k]);$('cfg').showModal()};
 $('cancel').onclick=()=>$('cfg').close();
-$('save').onclick=()=>{for(const k of ['key','model','ttsModel','base','lang','wake','mode']){cfg[k]=$(k).value.trim();store.set(k,cfg[k])}$('cfg').close();pickVoice();if(listening){stop();start()}};
+$('save').onclick=()=>{F.forEach(k=>{cfg[k]=$(k).value.trim()||DEF[k];store.set(k,cfg[k])});$('cfg').close();if(on)idle()};
 
-function pickVoice(){
-  const vs=speechSynthesis.getVoices();
-  const p=cfg.lang.split('-')[0];
-  voice=vs.find(v=>v.lang.replace('_','-')===cfg.lang)||vs.find(v=>v.lang.startsWith(p))||null;
+async function gem(model,body){
+  const r=await fetch(BASE+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
+  return j;
 }
-speechSynthesis.onvoiceschanged=pickVoice;pickVoice();
-
-let actx=null;
-async function speak(text){
-  try{
-    if(!actx)throw 0;
-    const r=await fetch(`${cfg.base}/${cfg.ttsModel}:generateContent`,{method:'POST',
-      headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},
-      body:JSON.stringify({contents:[{parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],
-        speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}})});
-    const j=await r.json();if(!r.ok)throw 0;
-    const b64=j.candidates[0].content.parts.find(p=>p.inlineData).inlineData.data;
-    const bin=atob(b64),n=bin.length>>1,buf=actx.createBuffer(1,n,24000),ch=buf.getChannelData(0);
-    for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;ch[i]=v/32768}
-    speaking=true;
-    await new Promise(res=>{const s=actx.createBufferSource();s.buffer=buf;s.connect(actx.destination);s.onended=res;s.start()});
-    speaking=false;return;
-  }catch(e){speaking=false}
-  return new Promise(res=>{
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);u.lang=cfg.lang;if(voice)u.voice=voice;
-    u.onend=u.onerror=()=>{speaking=false;res()};
-    speaking=true;speechSynthesis.speak(u);
-  });
+function wav(pcm,rate){
+  const b=new ArrayBuffer(44+pcm.length),v=new DataView(b);
+  const s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  s(0,'RIFF');v.setUint32(4,36+pcm.length,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,pcm.length,true);
+  new Uint8Array(b,44).set(pcm);return new Blob([b],{type:'audio/wav'});
 }
-
-function wakeWords(){return cfg.wake.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean)}
-function extract(txt){
-  const t=txt.toLowerCase();
-  for(const w of wakeWords().sort((a,b)=>b.length-a.length)){
-    const i=t.indexOf(w);
-    if(i>=0)return txt.slice(i+w.length).replace(/^[\s,،.!؟?]+/,'');
+function toWav16k(list,rate){
+  let n=0;list.forEach(c=>n+=c.length);
+  const all=new Float32Array(n);let o=0;list.forEach(c=>{all.set(c,o);o+=c.length});
+  const to=16000,ratio=rate/to,len=Math.floor(n/ratio),pcm=new Int16Array(len);
+  for(let i=0;i<len;i++){
+    const a=Math.floor(i*ratio),b=Math.min(n,Math.floor((i+1)*ratio));
+    let s=0;for(let k=a;k<b;k++)s+=all[k];
+    const v=Math.max(-1,Math.min(1,s/Math.max(1,b-a)));
+    pcm[i]=v<0?v*32768:v*32767;
   }
-  return null;
+  return wav(new Uint8Array(pcm.buffer),to);
 }
+const b64of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 
-async function ask(q){
-  if(!cfg.key){log('ابتدا کلید API را در تنظیمات وارد کنید.','s');return}
-  thinking=true;state('در حال فکر کردن…');
-  history.push({role:'user',content:q});
-  history=history.slice(-12);
+const wakeList=()=>cfg.wake.split(',').map(s=>s.trim()).filter(Boolean);
+async function understand(b64){
+  const rule=cfg.mode==='wake'
+    ?'The user must address the assistant by one of these names: '+wakeList().join(', ')+'. If the audio does not clearly address the assistant by name, or is silence, noise or unrelated talk, return {"heard":"","answer":""}.'
+    :'Treat every utterance as addressed to the assistant. If it is silence or noise, return {"heard":"","answer":""}.';
+  const sys='You are a voice assistant heard through earbuds. '+rule+' Otherwise reply ONLY with JSON {"heard":"<transcript of what the user asked, without the assistant name>","answer":"<reply>"}. Reply in the same language as the user (default Persian). Be brief and direct: 1-3 short sentences unless asked for detail. The answer is spoken aloud: plain text only, no markdown, lists, symbols or emojis.';
+  const j=await gem(cfg.model,{
+    systemInstruction:{parts:[{text:sys}]},
+    contents:[...history,{role:'user',parts:[{inlineData:{mimeType:'audio/wav',data:b64}},{text:'(voice message)'}]}],
+    generationConfig:{responseMimeType:'application/json',maxOutputTokens:1000}});
+  const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').replace(/```json|```/g,'').trim();
+  try{const o=JSON.parse(t);return {heard:String(o.heard||'').trim(),answer:String(o.answer||'').trim()}}
+  catch{return {heard:'',answer:''}}
+}
+async function tts(text){
+  const j=await gem(cfg.ttsModel,{contents:[{parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:cfg.voice}}}}});
+  const d=(j.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData)?.inlineData?.data;
+  if(!d)throw new Error('no audio');
+  const bin=atob(d),pcm=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)pcm[i]=bin.charCodeAt(i);
+  return URL.createObjectURL(wav(pcm,24000));
+}
+const playUrl=u=>new Promise(res=>{player.onended=player.onerror=()=>res();player.src=u;player.play().catch(()=>res())});
+const sysSpeak=t=>new Promise(res=>{const u=new SpeechSynthesisUtterance(t);u.onend=u.onerror=()=>res();speechSynthesis.speak(u)});
+async function speak(t){try{await playUrl(await tts(t))}catch{await sysSpeak(t)}}
+
+async function send(list,rate){
+  busy=true;state('در حال فکر کردن…');
   try{
-    const contents=history.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
-    const r=await fetch(`${cfg.base}/${cfg.model}:generateContent`,{method:'POST',
-      headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},
-      body:JSON.stringify({systemInstruction:{parts:[{text:'You are a voice assistant heard through earbuds. Reply in the same language as the user (default Persian). Be brief and direct: 1-3 short sentences unless asked for detail. Plain spoken text only: no markdown, lists, symbols or emojis.'}]},
-        contents,generationConfig:{maxOutputTokens:1000}})});
-    const j=await r.json();
-    if(!r.ok)throw new Error(j.error?.message||r.status);
-    const a=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('\n').trim();
-    if(!a)throw new Error('پاسخ خالی');
-    history.push({role:'assistant',content:a});
-    log(a,'a');thinking=false;state('در حال پاسخ…');
-    await speak(a);
-  }catch(e){thinking=false;history.pop();log('خطا: '+e.message,'s');await speak('خطا در ارتباط رخ داد')}
-  state(listening?(cfg.mode==='wake'?'منتظر صدا زدن «کلود»…':'در حال گوش دادن…'):'متوقف');
+    const r=await understand(await b64of(toWav16k(list,rate)));
+    if(r.answer){
+      log(r.heard||'…','u');log(r.answer,'a');
+      history.push({role:'user',parts:[{text:r.heard||'(voice)'}]},{role:'model',parts:[{text:r.answer}]});
+      history=history.slice(-12);
+      state('در حال پاسخ…');await speak(r.answer);
+    }
+  }catch(e){log('خطا: '+e.message,'s')}
+  ring=[];chunks=[];recording=false;voiced=0;silence=0;total=0;
+  busy=false;if(on)idle();
 }
-
-function handle(txt){
-  txt=txt.trim();if(!txt||speaking||thinking)return;
-  if(cfg.mode==='always'){log(txt,'u');ask(txt);return}
-  if(awaiting){awaiting=false;log(txt,'u');ask(txt);return}
-  const rest=extract(txt);
-  if(rest===null)return;
-  if(rest.length>1){log(rest,'u');ask(rest)}
-  else{awaiting=true;state('بفرمایید، گوش می‌دهم…');navigator.vibrate&&navigator.vibrate(30)}
-}
-
-function build(){
-  rec=new SR();rec.lang=cfg.lang;rec.continuous=true;rec.interimResults=false;
-  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)handle(e.results[i][0].transcript)};
-  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){log('دسترسی میکروفون داده نشد.','s');stop()}};
-  rec.onend=()=>{if(listening)setTimeout(()=>{try{rec.start()}catch{}},speaking||thinking?600:150)};
+function onAudio(e){
+  if(!on||busy)return;
+  const d=e.inputBuffer.getChannelData(0);
+  let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];
+  const rms=Math.sqrt(s/d.length),ms=d.length/ctx.sampleRate*1000,thr=Math.max(0.012,noise*3),copy=new Float32Array(d);
+  if(!recording){
+    if(rms>thr)voiced+=ms;else{voiced=0;noise=noise*0.95+rms*0.05}
+    ring.push(copy);if(ring.length>4)ring.shift();
+    if(voiced>=120){recording=true;chunks=ring.slice();ring=[];silence=0;total=0;state('در حال شنیدن…')}
+  }else{
+    chunks.push(copy);total+=ms;
+    if(rms>thr)silence=0;else silence+=ms;
+    if(silence>1300||total>25000){
+      recording=false;voiced=0;const c=chunks;chunks=[];
+      if(total-silence>350)send(c,ctx.sampleRate);else idle();
+    }
+  }
 }
 async function start(){
-  if(!SR){log('این مرورگر تشخیص گفتار را پشتیبانی نمی‌کند. از Safari استفاده کنید.','s');return}
-  if(!cfg.key){fillCfg();$('cfg').showModal();return}
-  actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();build();listening=true;awaiting=false;
-  try{rec.start()}catch{}
-  $('mic').classList.add('on');
-  state(cfg.mode==='wake'?'منتظر صدا زدن «کلود»…':'در حال گوش دادن…');
-  try{wakeLock=await navigator.wakeLock?.request('screen')}catch{}
-  speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+  if(!cfg.key){F.forEach(k=>$(k).value=cfg[k]);$('cfg').showModal();return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  }catch(e){log('خطای میکروفون: '+e.name+' - '+(e.message||''),'s');return}
+  const AC=window.AudioContext||window.webkitAudioContext;
+  ctx=new AC();await ctx.resume();
+  const src=ctx.createMediaStreamSource(stream);
+  proc=ctx.createScriptProcessor(4096,1,1);proc.onaudioprocess=onAudio;
+  const mute=ctx.createGain();mute.gain.value=0;
+  src.connect(proc);proc.connect(mute);mute.connect(ctx.destination);
+  player.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';player.play().catch(()=>{});
+  on=true;busy=false;ring=[];chunks=[];recording=false;voiced=0;
+  $('mic').classList.add('on');idle();
+  try{wl=await navigator.wakeLock?.request('screen')}catch{}
 }
 function stop(){
-  listening=false;try{rec&&rec.abort()}catch{}
-  speechSynthesis.cancel();$('mic').classList.remove('on');state('متوقف');
-  try{wakeLock&&wakeLock.release()}catch{}
+  on=false;busy=false;
+  try{proc&&proc.disconnect()}catch{}
+  try{stream&&stream.getTracks().forEach(t=>t.stop())}catch{}
+  try{ctx&&ctx.close()}catch{}
+  player.pause();speechSynthesis.cancel();
+  $('mic').classList.remove('on');state('متوقف');
+  try{wl&&wl.release()}catch{}
 }
-$('mic').onclick=()=>listening?stop():start();
-document.addEventListener('visibilitychange',async()=>{if(listening&&document.visibilityState==='visible'){try{wakeLock=await navigator.wakeLock?.request('screen')}catch{}}});
-log('کلید API را در تنظیمات وارد کنید، دکمه را بزنید و بگویید «کلود، …».','s');
+$('mic').onclick=()=>on?stop():start();
+document.addEventListener('visibilitychange',async()=>{
+  if(on&&document.visibilityState==='visible'){
+    try{await ctx.resume()}catch{}
+    try{wl=await navigator.wakeLock?.request('screen')}catch{}
+  }
+});
+log('کلید Gemini را در تنظیمات وارد کنید، دکمه را بزنید و بگویید «کلود، …». صفحه باید روشن بماند.','s');
 </script>
 </body>
 </html>
